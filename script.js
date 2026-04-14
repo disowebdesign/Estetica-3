@@ -1,91 +1,71 @@
-document.addEventListener("DOMContentLoaded", function () {
-    const reveals = document.querySelectorAll(".reveal");
-    const hero = document.getElementById("hero");
-    const header = document.querySelector("header");
-    const menuToggle = document.querySelector(".menu-toggle");
-    const navLinks = document.querySelector(".nav-links");
-    const navItems = document.querySelectorAll(".nav-links a");
-    const preconsultaForm = document.getElementById("preconsulta-form");
+(function(){
+'use strict';
+const dot=document.getElementById('cur-dot'),ring=document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.left=mx+'px';dot.style.top=my+'px'});
+(function ar(){rx+=(mx-rx)*.09;ry+=(my-ry)*.09;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(ar)})();
+document.querySelectorAll('a,button,.tl-item,.gl-img-wrap').forEach(el=>{el.addEventListener('mouseenter',()=>document.body.classList.add('hov'));el.addEventListener('mouseleave',()=>document.body.classList.remove('hov'))});
 
-    function revealOnScroll() {
-        const windowHeight = window.innerHeight;
+// Navbar
+window.addEventListener('scroll',()=>{
+  document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>60);
+  const w=document.getElementById('waBtn');if(w)w.classList.toggle('show',window.scrollY>200);
+},{passive:true});
 
-        reveals.forEach(function (element) {
-            const elementTop = element.getBoundingClientRect().top;
-            const revealPoint = 120;
+// Burger
+const burger=document.getElementById('burger'),mob=document.getElementById('mobMenu');let open=false;
+if(burger){burger.addEventListener('click',()=>{open=!open;mob.classList.toggle('open',open);const s=burger.querySelectorAll('span');s[0].style.transform=open?'rotate(45deg) translate(4px,4px)':'';s[1].style.transform=open?'rotate(-45deg) translate(4px,-4px)':''});document.querySelectorAll('.mml').forEach(l=>l.addEventListener('click',()=>{open=false;mob.classList.remove('open');burger.querySelectorAll('span').forEach(s=>s.style.transform='')}))}
 
-            if (elementTop < windowHeight - revealPoint) {
-                element.classList.add("active");
-            }
-        });
-    }
+// Reveal — slow, cinematic
+const obs=new IntersectionObserver((entries)=>{entries.forEach((e,i)=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('in'),i%4*120);obs.unobserve(e.target)}})},{threshold:.06,rootMargin:'0px 0px -60px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
 
-    function heroParallax() {
-        if (!hero) return;
+// Marquee
+const track=document.getElementById('mt');if(track){let x=0;const half=track.scrollWidth/2;(function am(){x-=0.38;if(Math.abs(x)>=half)x=0;track.style.transform=`translateX(${x}px)`;requestAnimationFrame(am)})()}
 
-        const offset = window.pageYOffset;
-        hero.style.backgroundPositionY = offset * 0.25 + "px";
-    }
+// Hero parallax
+const heroImg=document.querySelector('.hero-img');
+window.addEventListener('scroll',()=>{
+  if(heroImg&&window.innerWidth>900)heroImg.style.transform=`scale(1.03) translateY(${window.scrollY*.12}px)`;
+},{passive:true});
 
-    function handleHeaderScroll() {
-        if (!header) return;
+// Tratamientos hover image
+const hoverWrap=document.getElementById('tratHoverImg');
+const hoverImgEl=document.getElementById('tratHoverImgEl');
+let hoverActive=false;
 
-        if (window.pageYOffset > 50) {
-            header.classList.add("scrolled");
-        } else {
-            header.classList.remove("scrolled");
-        }
-    }
+document.querySelectorAll('.tl-item[data-img]').forEach(item=>{
+  const src=item.getAttribute('data-img');
+  const preload=new Image();preload.src=src;
 
-    if (menuToggle && navLinks) {
-        menuToggle.addEventListener("click", function () {
-            navLinks.classList.toggle("active");
-        });
-    }
-
-    if (navItems.length > 0 && navLinks) {
-        navItems.forEach(function (link) {
-            link.addEventListener("click", function () {
-                navLinks.classList.remove("active");
-            });
-        });
-    }
-
-    if (preconsultaForm) {
-        preconsultaForm.addEventListener("submit", function (e) {
-            e.preventDefault();
-
-            const nombre = document.getElementById("nombre").value.trim();
-            const telefono = document.getElementById("telefono").value.trim();
-            const servicio = document.getElementById("servicio").value.trim();
-            const dia = document.getElementById("dia").value.trim();
-            const turno = document.getElementById("turno").value.trim();
-            const detalle = document.getElementById("detalle").value.trim();
-
-            const estiloSeleccionado = document.querySelector('input[name="estilo"]:checked');
-            const estilo = estiloSeleccionado ? estiloSeleccionado.value : "";
-
-            const mensaje = `Hola.%0A%0A` +
-                `Quiero una página web como este demo de estética para mi negocio.%0A%0A` +
-                `Nombre: ${nombre || "No especificado"}%0A` +
-                `Teléfono: ${telefono || "No especificado"}%0A` +
-                `Servicio principal o giro: ${servicio || "No especificado"}%0A` +
-                `Tipo de imagen o estilo buscado: ${estilo || "No especificado"}%0A` +
-                `Día preferido para iniciar: ${dia || "No especificado"}%0A` +
-                `Turno u horario de contacto: ${turno || "No especificado"}%0A` +
-                `Detalles adicionales: ${detalle || "No especificado"}`;
-
-            const whatsappURL = `https://wa.me/5215525051050?text=${mensaje}`;
-            window.open(whatsappURL, "_blank");
-        });
-    }
-
-    window.addEventListener("scroll", function () {
-        revealOnScroll();
-        heroParallax();
-        handleHeaderScroll();
-    });
-
-    revealOnScroll();
-    handleHeaderScroll();
+  item.addEventListener('mouseenter',()=>{
+    hoverImgEl.src=src;
+    hoverWrap.classList.add('show');
+    hoverActive=true;
+  });
+  item.addEventListener('mouseleave',()=>{
+    hoverWrap.classList.remove('show');
+    hoverActive=false;
+  });
 });
+
+document.addEventListener('mousemove',e=>{
+  if(!hoverActive)return;
+  const x=e.clientX+32;
+  const y=e.clientY-160;
+  hoverWrap.style.left=Math.min(x,window.innerWidth-260)+'px';
+  hoverWrap.style.top=Math.max(y,20)+'px';
+});
+
+// Form
+document.querySelectorAll('.fg input,.fg select').forEach(inp=>{
+  const label=inp.closest('.fg')?.querySelector('label');
+  inp.addEventListener('focus',()=>label&&label.classList.add('focused'));
+  inp.addEventListener('blur',()=>label&&label.classList.remove('focused'));
+});
+const form=document.getElementById('resForm');
+if(form){form.addEventListener('submit',e=>{e.preventDefault();const b=form.querySelector('.btn-submit-ch');const o=b.querySelector('span')||b;const txt=b;txt.style.color='#7a9e7e';txt.style.borderColor='#7a9e7e';const span=document.createElement('span');span.textContent='Cita confirmada ✓';txt.prepend(span);setTimeout(()=>{txt.style.color='';txt.style.borderColor='';span.remove();form.reset()},3500)})}
+
+// Smooth anchors
+document.querySelectorAll('a[href^="#"]').forEach(a=>{a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href'));if(t){e.preventDefault();window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-80,behavior:'smooth'})}})});
+})();
